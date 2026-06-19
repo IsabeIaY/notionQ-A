@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Python 자동화 스크립트 모음</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    background: #f5f5f4;
+    color: #1a1a1a;
+    padding: 2rem 1rem;
+    min-height: 100vh;
+  }
+
+  .container { max-width: 700px; margin: 0 auto; }
+
+  h1 {
+    font-size: 1.3rem;
+    font-weight: 600;
+    margin-bottom: 0.3rem;
+    color: #111;
+  }
+
+  .subtitle {
+    font-size: 0.85rem;
+    color: #888;
+    margin-bottom: 2rem;
+  }
+
+  .section-label {
+    font-size: 0.7rem;
+    font-weight: 600;
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+    color: #aaa;
+    margin-bottom: 0.6rem;
+  }
+
+  /* 빠른 복사 영역 */
+  .quick-copy { display: flex; flex-direction: column; gap: 8px; margin-bottom: 2.5rem; }
+
+  .cmd-chip {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    background: #fff;
+    border: 1px solid #e5e5e5;
+    border-radius: 10px;
+    padding: 11px 14px;
+  }
+
+  .cmd-chip-label {
+    font-size: 0.75rem;
+    color: #999;
+    white-space: nowrap;
+    min-width: 110px;
+  }
+
+  .cmd-chip-code {
+    font-family: "Menlo", "Consolas", monospace;
+    font-size: 0.8rem;
+    color: #333;
+    flex: 1;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .copy-btn {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 0.75rem;
+    padding: 5px 11px;
+    border-radius: 7px;
+    border: 1px solid #ddd;
+    background: #f9f9f9;
+    color: #666;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: all 0.15s;
+    flex-shrink: 0;
+  }
+
+  .copy-btn:hover { background: #f0f0f0; border-color: #ccc; }
+  .copy-btn.copied { color: #16a34a; border-color: #86efac; background: #f0fdf4; }
+
+  /* 아코디언 */
+  .accordion { display: flex; flex-direction: column; gap: 8px; }
+
+  .acc-item {
+    background: #fff;
+    border: 1px solid #e5e5e5;
+    border-radius: 12px;
+    overflow: hidden;
+  }
+
+  .acc-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 15px 16px;
+    cursor: pointer;
+    user-select: none;
+    transition: background 0.12s;
+  }
+
+  .acc-header:hover { background: #fafafa; }
+
+  .acc-emoji { font-size: 1.2rem; flex-shrink: 0; }
+
+  .acc-title-block { flex: 1; }
+  .acc-name { font-size: 0.95rem; font-weight: 600; color: #111; margin-bottom: 2px; }
+  .acc-sub { font-size: 0.78rem; color: #999; }
+
+  .acc-chevron {
+    font-size: 1rem;
+    color: #bbb;
+    transition: transform 0.2s;
+    flex-shrink: 0;
+  }
+
+  .acc-item.open .acc-chevron { transform: rotate(180deg); }
+
+  .acc-body {
+    display: none;
+    border-top: 1px solid #f0f0f0;
+    padding: 18px 18px 16px;
+  }
+
+  .acc-item.open .acc-body { display: block; }
+
+  .info-row {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 13px;
+    align-items: flex-start;
+  }
+
+  .info-key {
+    font-size: 0.72rem;
+    font-weight: 600;
+    color: #aaa;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    width: 52px;
+    flex-shrink: 0;
+    padding-top: 2px;
+  }
+
+  .info-val {
+    font-size: 0.85rem;
+    color: #333;
+    line-height: 1.6;
+  }
+
+  .inline-cmd-box {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: #f6f6f6;
+    border-radius: 8px;
+    padding: 9px 12px;
+    margin-top: 4px;
+  }
+
+  .inline-cmd-box code {
+    font-family: "Menlo", "Consolas", monospace;
+    font-size: 0.8rem;
+    color: #222;
+    flex: 1;
+  }
+
+  .inline-copy {
+    font-size: 0.7rem;
+    padding: 3px 9px;
+    border-radius: 6px;
+    border: 1px solid #ddd;
+    background: #fff;
+    color: #888;
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: all 0.15s;
+  }
+
+  .inline-copy:hover { background: #f0f0f0; }
+  .inline-copy.copied { color: #16a34a; border-color: #86efac; background: #f0fdf4; }
+
+  .folder-path {
+    font-family: "Menlo", "Consolas", monospace;
+    font-size: 0.75rem;
+    color: #555;
+    word-break: break-all;
+  }
+
+  .steps-list { padding-left: 0; list-style: none; }
+  .steps-list li {
+    display: flex;
+    gap: 8px;
+    font-size: 0.85rem;
+    color: #333;
+    margin-bottom: 5px;
+    line-height: 1.5;
+  }
+
+  .step-num {
+    background: #f0f0f0;
+    color: #888;
+    font-size: 0.7rem;
+    font-weight: 600;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    margin-top: 2px;
+  }
+
+  .note {
+    font-size: 0.78rem;
+    color: #999;
+    margin-top: 12px;
+    padding: 10px 12px;
+    background: #fafafa;
+    border-radius: 8px;
+    line-height: 1.7;
+  }
+</style>
+</head>
+<body>
+<div class="container">
+  <h1>🐍 Python 자동화 스크립트 모음</h1>
+  <p class="subtitle">자주 쓰는 스크립트 명령어 모음 — 복사해서 바로 사용</p>
+
+  <p class="section-label">빠른 복사</p>
+  <div class="quick-copy" id="quickCopy"></div>
+
+  <p class="section-label">스크립트 목록</p>
+  <div class="accordion" id="accordion"></div>
+</div>
+
+<script>
+const scripts = [
+  {
+    emoji: "📄",
+    name: "PDF → PNG 변환",
+    sub: "폴더 안 PDF 전체를 페이지별 PNG로",
+    cmd: "py -3.12 .\\pdf_to_png.py",
+    what: "현재 폴더의 모든 PDF를 페이지별 PNG 이미지로 변환합니다.",
+    folder: "C:\\Users\\연구소\\Desktop\\agent\\자동 스크립트\\PDF to PNG",
+    steps: [
+      "변환할 PDF 파일을 스크립트와 같은 폴더에 넣기",
+      "터미널에서 해당 폴더로 이동",
+      "아래 명령어 실행"
+    ],
+    note: "출력 파일명은 원본명_001.png 형식 · DPI 300 고화질 · 이미 변환된 파일은 자동으로 건너뜀"
+  }
+];
+
+function copyText(text, btn, original) {
+  navigator.clipboard.writeText(text).then(() => {
+    btn.classList.add("copied");
+    btn.textContent = "복사됨 ✓";
+    setTimeout(() => {
+      btn.classList.remove("copied");
+      btn.innerHTML = original;
+    }, 1800);
+  });
+}
+
+const quickCopy = document.getElementById("quickCopy");
+const accordion = document.getElementById("accordion");
+
+scripts.forEach((s, i) => {
+  // 빠른 복사 칩
+  const chip = document.createElement("div");
+  chip.className = "cmd-chip";
+  chip.innerHTML = `
+    <span class="cmd-chip-label">${s.name}</span>
+    <span class="cmd-chip-code">${s.cmd}</span>
+    <button class="copy-btn" id="qbtn${i}">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+      복사
+    </button>`;
+  const qbtn = chip.querySelector(`#qbtn${i}`);
+  qbtn.addEventListener("click", () => copyText(s.cmd, qbtn, qbtn.innerHTML));
+  quickCopy.appendChild(chip);
+
+  // 아코디언 카드
+  const item = document.createElement("div");
+  item.className = "acc-item";
+  item.innerHTML = `
+    <div class="acc-header">
+      <span class="acc-emoji">${s.emoji}</span>
+      <div class="acc-title-block">
+        <div class="acc-name">${s.name}</div>
+        <div class="acc-sub">${s.sub}</div>
+      </div>
+      <span class="acc-chevron">▾</span>
+    </div>
+    <div class="acc-body">
+      <div class="info-row">
+        <span class="info-key">기능</span>
+        <span class="info-val">${s.what}</span>
+      </div>
+      <div class="info-row" style="flex-direction:column; gap:4px;">
+        <span class="info-key" style="width:auto;">명령어</span>
+        <div class="inline-cmd-box">
+          <code>${s.cmd}</code>
+          <button class="inline-copy" id="ibtn${i}">복사</button>
+        </div>
+      </div>
+      <div class="info-row">
+        <span class="info-key">폴더</span>
+        <span class="info-val folder-path">${s.folder}</span>
+      </div>
+      <div class="info-row">
+        <span class="info-key">순서</span>
+        <span class="info-val">
+          <ul class="steps-list">
+            ${s.steps.map((st, n) => `<li><span class="step-num">${n+1}</span>${st}</li>`).join("")}
+          </ul>
+        </span>
+      </div>
+      <div class="note">${s.note}</div>
+    </div>`;
+
+  item.querySelector(".acc-header").addEventListener("click", () => {
+    item.classList.toggle("open");
+  });
+
+  const ibtn = item.querySelector(`#ibtn${i}`);
+  ibtn.addEventListener("click", () => copyText(s.cmd, ibtn, "복사"));
+
+  accordion.appendChild(item);
+});
+</script>
+</body>
+</html>
